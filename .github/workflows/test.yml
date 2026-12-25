@@ -1,0 +1,47 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install and test kd from this tap
+        run: |
+          # Homebrew is installed on the Linux runners but not on PATH.
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew --version
+          brew tap karmenzind/tap "$GITHUB_WORKSPACE"
+          brew install karmenzind/tap/kd
+          brew test karmenzind/tap/kd
+          kd --version
+          ls "$(brew --prefix)/share/zsh/site-functions/_kd" "$(brew --prefix)/etc/bash_completion.d/kd" "$(brew --prefix)/share/fish/vendor_completions.d/kd.fish"
+
+      - name: Audit the formula
+        run: |
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew style karmenzind/tap/kd
+          brew audit --strict karmenzind/tap/kd
