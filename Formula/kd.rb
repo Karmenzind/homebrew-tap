@@ -28,8 +28,7 @@ class Kd < Formula
 
   def install
     bin.install Dir["kd_*"].first => "kd"
-    generate_completions_from_executable(bin/"kd", "--completion",
-                                         shells: [:bash, :zsh, :fish], shell_parameter_format: :arg)
+    generate_completions_from_executable(bin/"kd", "--completion", shells: [:bash, :zsh, :fish])
   end
 
   def caveats
