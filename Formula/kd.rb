@@ -28,6 +28,8 @@ class Kd < Formula
 
   def install
     bin.install Dir["kd_*"].first => "kd"
+    # The release asset is a bare binary, downloaded without the execute bit.
+    chmod 0755, bin/"kd"
     generate_completions_from_executable(bin/"kd", "--completion", shells: [:bash, :zsh, :fish])
   end
 
